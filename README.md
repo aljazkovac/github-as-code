@@ -43,7 +43,7 @@ tofu apply
 
 - **Update topics or description:** Edit the entry in [`repos.tf`](./repos.tf) and open a PR (or run `tofu apply`).
 - **Archive a managed project:** Change `archived = true` on the repository in [`repos.tf`](./repos.tf).
-- **Detach a project without changing GitHub:** Remove its catalog and import entries and explicitly forget its tracked resources with `destroy = false`. See [`removed.tf`](./removed.tf) for the `calorie-balance` and `eat-and-burn` migration. Review the plan for zero additions, changes, and destroys before merging.
+- **Remove an already-deleted project:** Remove its catalog and import entries and forget only its stale resources in state before planning. Review the plan for zero additions, changes, and destroys before merging.
 - **Add a new repository:** Add a new block to `local.repositories` in [`repos.tf`](./repos.tf) and OpenTofu will create and protect it automatically.
 
 ---

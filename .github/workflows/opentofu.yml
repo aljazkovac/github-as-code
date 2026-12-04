@@ -58,13 +58,38 @@ jobs:
       - name: OpenTofu Validate
         run: tofu validate
 
+      # One-time migration for two repositories already deleted on GitHub.
+      # Their Dependabot resources fail refresh with 404, so forget the exact
+      # state entries before planning. Nothing here changes a GitHub resource.
+      - name: Forget deleted prototype state
+        shell: bash
+        run: |
+          tofu state list > state_addresses.txt
+          addresses=()
+          for resource in \
+            github_repository.repos \
+            github_repository_ruleset.default_branch \
+            github_repository_vulnerability_alerts.alerts \
+            github_repository_dependabot_security_updates.security_updates; do
+            for name in calorie-balance eat-and-burn; do
+              address="$resource[\"$name\"]"
+              if grep -Fxq -- "$address" state_addresses.txt; then
+                addresses+=("$address")
+              fi
+            done
+          done
+          if (( ${#addresses[@]} )); then
+            tofu state rm "${addresses[@]}"
+          fi
+
       - name: OpenTofu Plan
         id: plan
+        shell: bash
         run: |
           tofu plan -no-color -input=false -out=tfplan 2>&1 | tee plan_output.txt
 
       - name: Post Plan Comment on Pull Request
-        if: github.event_name == 'pull_request'
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && (steps.plan.outcome == 'success' || steps.plan.outcome == 'failure') }}
         uses: actions/github-script@v9
         with:
           github-token: ${{ secrets.GH_PAT }}
