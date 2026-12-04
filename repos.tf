@@ -39,32 +39,6 @@ locals {
       protection_tier        = "direct-push"
     }
 
-    "eat-and-burn" = {
-      description            = "Personal training, health, and calorie tracker."
-      visibility             = "public"
-      archived               = false
-      topics                 = ["ai-agents", "fastapi", "google-health", "health-tech", "python"]
-      has_issues             = true
-      has_wiki               = false
-      has_projects           = false
-      has_discussions        = false
-      delete_branch_on_merge = true
-      protection_tier        = "pr-required"
-    }
-
-    "calorie-balance" = {
-      description            = "Personal Android app: photo food → AI calories/macros → daily balance vs. calories burned"
-      visibility             = "public"
-      archived               = false
-      topics                 = ["android", "claude-api", "fastapi", "kotlin", "nutrition", "python"]
-      has_issues             = true
-      has_wiki               = false
-      has_projects           = false
-      has_discussions        = false
-      delete_branch_on_merge = true
-      protection_tier        = "pr-required"
-    }
-
     "playground" = {
       description            = "Small AI, cloud, and programming experiments."
       visibility             = "private"

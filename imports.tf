@@ -3,8 +3,6 @@ locals {
     "github-as-code",
     "aljazkovac",
     "aljazkovac.github.io",
-    "eat-and-burn",
-    "calorie-balance",
     "playground",
   ])
 }
