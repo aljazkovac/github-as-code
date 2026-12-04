@@ -1,6 +1,6 @@
 # `github-as-code` — Declarative GitHub Governance with OpenTofu
 
-Declarative Infrastructure-as-Code (IaC) repository that manages all active **`aljazkovac`** GitHub repositories, descriptions, topics, visibility, archive states, and branch protection rulesets using **OpenTofu (`tofu`)**, the **`integrations/github`** provider, and **GitHub Actions**.
+Declarative Infrastructure-as-Code (IaC) repository that manages selected **`aljazkovac`** GitHub repositories, descriptions, topics, visibility, archive states, and branch protection rulesets using **OpenTofu (`tofu`)**, the **`integrations/github`** provider, and **GitHub Actions**.
 
 > **Deep Dive:** See **[`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md)** for a full walkthrough of how **PBKDF2 + AES-GCM** state encryption works, how the AI-agent branch protection ruleset tiers are designed, and how to configure `GH_PAT` for CI/CD. See **[`docs/TODO.md`](./docs/TODO.md)** for remaining follow-up tasks and future enhancements.
 
@@ -14,7 +14,7 @@ Declarative Infrastructure-as-Code (IaC) repository that manages all active **`a
    Uses OpenTofu's built-in **PBKDF2 + AES-GCM** state and plan encryption. `terraform.tfstate` is encrypted client-side before touching disk and safely committed directly to Git.
 3. **AI-Agent-Ready Branch Protection Rulesets ([`rulesets.tf`](./rulesets.tf)):**
    Enforces tiered `github_repository_ruleset` policies on `~DEFAULT_BRANCH` (`main`):
-   - **`pr-required` (Code repositories: `github-as-code`, `eat-and-burn`, `calorie-balance`, `pulse-pipeline`):** Blocks branch deletion and force-pushes, enforces linear history, and requires Pull Requests (`required_approving_review_count = 0` so solo/agent PRs can be merged after CI checks without needing a second human account). Direct pushes to `main` are blocked even for Repository Admin (except on `github-as-code`, where **Repository Admin** bypass `actor_id = 5` is enabled so GitHub Actions can commit updated encrypted `terraform.tfstate`).
+   - **`pr-required` (Code repositories: `github-as-code`, `pulse-pipeline`):** Blocks branch deletion and force-pushes, enforces linear history, and requires Pull Requests (`required_approving_review_count = 0` so solo/agent PRs can be merged after CI checks without needing a second human account). Direct pushes to `main` are blocked even for Repository Admin (except on `github-as-code`, where **Repository Admin** bypass `actor_id = 5` is enabled so GitHub Actions can commit updated encrypted `terraform.tfstate`).
    - **`direct-push` (Content repositories: `aljazkovac`, `aljazkovac.github.io`):** Blocks branch deletion and force-pushes while allowing direct pushes (e.g., automated daily RSS feed updates and blog posts).
    - **`none` (Private repositories: `notebook`, `playground`):** Manages repository settings and visibility without attaching public-only GitHub Free rulesets.
 4. **GitOps CI/CD Pipeline ([`.github/workflows/opentofu.yml`](./.github/workflows/opentofu.yml)):**
@@ -42,7 +42,8 @@ tofu apply
 ### 2. Common Operations
 
 - **Update topics or description:** Edit the entry in [`repos.tf`](./repos.tf) and open a PR (or run `tofu apply`).
-- **Archive a retired project:** Change `archived = true` on the repository in [`repos.tf`](./repos.tf).
+- **Archive a managed project:** Change `archived = true` on the repository in [`repos.tf`](./repos.tf).
+- **Remove an already-deleted project:** Remove its catalog and import entries and forget only its stale resources in state before planning. Review the plan for zero additions, changes, and destroys before merging.
 - **Add a new repository:** Add a new block to `local.repositories` in [`repos.tf`](./repos.tf) and OpenTofu will create and protect it automatically.
 
 ---
